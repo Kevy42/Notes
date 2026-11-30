@@ -7,7 +7,7 @@
     Example /etc/default/grub entry:
         GRUB_CMDLINE_LINUX_DEFAULT="quiet zswap.enabled=1 zswap.max_pool_percent=30 zswap.compressor=lzo zswap.shrinker_enabled=1"
 
-    Note: make sure to check the supported compression algorithnms before usage with "cat /proc/crypto"
+    Note: make sure to check the supported compression algorithnms before usage: "cat /proc/crypto"
 
 2. Regenerate GRUB config
     sudo update-grub
