@@ -1,0 +1,169 @@
+General notes:
+    File distinctions: sharable vs unsharable and variable vs static.
+
+    /usr/ and /etc/ use to store static and variable files. In order to realize the advanges mentioned in Chapter 2, the /var/ hierarchy was created and all
+    files in /usr/ were transferred to /var/. Consequently /usr/ can now be mounted read-only. The majority of variable files in /etc/ have been transferred, but some stuff still remains (e.g., /etc/mtab)
+        +----------+----------------+------------------+
+        |          | shareable      | unshareable      |
+        +----------+----------------+------------------+
+        | static   | /usr           | /etc             |
+        |          | /opt           | /boot            |
+        +----------+----------------+------------------+
+        | variable | /var/mail      | /var/run         |
+        |          | /var/spool/news| /var/lock        |
+        +----------+----------------+------------------+
+
+    Applications must never create or require special files or subdirectories in the root directory. Other locations in the FHS hierarchy provide more than enough flexibility for any package.
+    Distros could add new dirs, but extreme care must be taken.
+
+
+    The General structure of /:
+        +-----------+-----------+------------------------------------------------+
+        | Directory | Required  | Description                                    |
+        +-----------+-----------+------------------------------------------------+
+        | bin       | Yes       | Essential command binaries                     |
+        | boot      | Yes       | Static files of the boot loader                |
+        | dev       | Yes       | Device files                                   |
+        | etc       | Yes       | Host-specific system configuration             |
+        | home      | No        | User home directories                          |
+        | lib       | Yes       | Essential shared libraries and kernel modules  |
+        | lib<qual> | No        | Alternate format essential shared libraries    |
+        | media     | Yes       | Mount point for removable media                |
+        | mnt       | Yes       | Mount point for mounting a filesystem          |
+        | opt       | Yes       | Add-on application software packages           |
+        | root      | No        | Home directory for the root user               |
+        | run       | Yes       | Data relevant to running processes             |
+        | sbin      | Yes       | Essential system binaries                      |
+        | srv       | Yes       | Data for services provided by this system      |
+        | tmp       | Yes       | Temporary files                                |
+        | usr       | Yes       | Secondary hierarchy                            |
+        | var       | Yes       | Variable data                                  |
+        +-----------+-----------+------------------------------------------------+
+
+    The structure of / seen on Debian:
+        # TODO: fill in
+
+
+    /bin:
+        - Contains commands used by both system admins and users. It may also contain commands used indirectly by scripts.
+        - There must be no subdirs in /bin.
+
+        - The following commands, or symbolic links to commands, are required in /bin
+            +----------+------------------------------------------------------+
+            | Command  | Description                                          |
+            +----------+------------------------------------------------------+
+            | cat      | Utility to concatenate files to standard output      |
+            | chgrp    | Utility to change file group ownership               |
+            | chmod    | Utility to change file access permissions            |
+            | chown    | Utility to change file owner and group               |
+            | cp       | Utility to copy files and directories                |
+            | date     | Utility to print or set the system data and time     |
+            | dd       | Utility to convert and copy a file                   |
+            | df       | Utility to report filesystem disk space usage        |
+            | dmesg    | Utility to print or control the kernel message buffer|
+            | echo     | Utility to display a line of text                    |
+            | false    | Utility to do nothing, unsuccessfully                |
+            | hostname | Utility to show or set the system's host name        |
+            | kill     | Utility to send signals to processes                 |
+            | ln       | Utility to make links between files                  |
+            | login    | Utility to begin a session on the system             |
+            | ls       | Utility to list directory contents                   |
+            | mkdir    | Utility to make directories                          |
+            | mknod    | Utility to make block or character special files     |
+            | more     | Utility to page through text                         |
+            | mount    | Utility to mount a filesystem                        |
+            | mv       | Utility to move/rename files                         |
+            | ps       | Utility to report process status                     |
+            | pwd      | Utility to print name of current working directory   |
+            | rm       | Utility to remove files or directories               |
+            | rmdir    | Utility to remove empty directories                  |
+            | sed      | The `sed` stream editor                              |
+            | sh       | POSIX compatible command shell                       |
+            | stty     | Utility to change and print terminal line settings   |
+            | su       | Utility to change user ID                            |
+            | sync     | Utility to flush filesystem buffers                  |
+            | true     | Utility to do nothing, successfully                  |
+            | umount   | Utility to unmount file systems                      |
+            | uname    | Utility to print system information                  |
+            +----------+------------------------------------------------------+
+
+
+    /usr/bin/sh can point to any shell (via a hard link or symlink) so long as it's fully POSIX complient. Debian currently uses Dash as it's more efficient than Bash, speeding up system startup where a lot of scripts use /usr/bin/sh.
+
+    The [ and test command must be placed together in /bin or /usr/bin.
+
+    /boot:
+        - Contains everything required for the boot process except configuration files not needed at boot time. Thus /boot stores data that is used before the kernel begins executing user-mode programs.
+        - Configuration files for boot loaders that are not required at boot time must be placed in /etc.
+        - The operating system kernel must be located in either / or /boot.
+
+    /dev:
+        - Contains special or device files.
+
+    /etc:
+        - Config files must be static.
+        - Cannot contain executable binaries.
+        - Files are recommended to be stored in subdirectories of /etc/.
+
+        - The following commands, or symbolic links to commands, can be found in /bin:
+            +-------------+----------+-------------------------------------------------------+
+            | Entry       | Required | Description                                           |
+            +-------------+----------+-------------------------------------------------------+
+            | opt         | Yes   | Configuration for /opt                                   |
+            | X11         | No    | Configuration for the X Window system                    |
+            | sgml        | No    | Configuration for SGML                                   |
+            | xml         | No    | Configuration for XML                                    |
+            | csh.login   | No    | Systemwide initialization for C shell                    |
+            | exports     | No    | NFS filesystem access control list                       |
+            | fstab       | No    | Static information about filesystems                     |
+            | ftpusers    | No    | FTP daemon user access control list                      |
+            | gateways    | No    | File which lists gateways for routed                     |
+            | gettydefs   | No    | Speed and terminal settings used by getty                |
+            | group       | No    | User group file                                          |
+            | host.conf   | No    | Resolver configuration file                              |
+            | hosts       | No    | Static information about host names                      |
+            | hosts.allow | No    | Host access file for TCP wrappers                        |
+            | hosts.deny  | No    | Host access file for TCP wrappers                        |
+            | hosts.equiv | No    | List of trusted hosts for rlogin, rsh, rcp               |
+            | hosts.lpd   | No    | List of trusted hosts for lpd                            |
+            | inetd.conf  | No    | Configuration file for inetd                             |
+            | inittab     | No    | Configuration file for init                              |
+            | issue       | No    | Pre-login message and identification file                |
+            | ld.so.conf  | No    | List of extra directories to search for shared libraries |
+            | motd        | No    | Post-login message of the day file                       |
+            | mtab        | No    | Dynamic information about filesystems                    |
+            | mtools.conf | No    | Configuration file for mtools                            |
+            | networks    | No    | Static information about network names                   |
+            | passwd      | No    | The password file                                        |
+            | printcap    | No    | The lpd printer capability database                      |
+            | profile     | No    | Systemwide initialization for sh logins                  |
+            | protocols   | No    | IP protocol listing                                      |
+            | resolv.conf | No    | Resolver configuration file                              |
+            | rpc         | No    | RPC protocol listing                                     |
+            | securetty   | No    | TTY access control for root login                        |
+            | services    | No    | Port names for network services                          |
+            | shells      | No    | Pathnames of valid login shells                          |
+            | syslog.conf | No    | Configuration file for syslogd                           |
+            +-------------+----------+-------------------------------------------------------+
+
+
+
+Factual statements:
+    /var/ is for variable (changing) data/files.
+
+Interesting files:
+    /etc/host.conf
+    /etc/hosts.allow
+    /etc/hosts.deny
+    /etc/hosts.equiv
+    /etc/hosts.lpd
+    /etc/resolv.conf
+    /etc/services
+
+
+
+Todo:
+    Compare hiararchy to actual one found on Debian systems and go over differences.
+    Go over the merged FHS layout (e.g., /bin being symlinked to /usr/bin)
+    Go through all files in /, see what interesting stuff can be found.
+    Quiz yourself on everything.
