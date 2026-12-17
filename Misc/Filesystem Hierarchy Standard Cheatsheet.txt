@@ -43,7 +43,7 @@ General notes:
     The structure of / seen on Debian:
         # TODO: fill in
 
-
+Hierarchy:
     /bin:
         - Contains commands used by both system admins and users. It may also contain commands used indirectly by scripts.
         - There must be no subdirs in /bin.
@@ -88,9 +88,9 @@ General notes:
             +----------+------------------------------------------------------+
 
 
-    /usr/bin/sh can point to any shell (via a hard link or symlink) so long as it's fully POSIX complient. Debian currently uses Dash as it's more efficient than Bash, speeding up system startup where a lot of scripts use /usr/bin/sh.
+        /usr/bin/sh can point to any shell (via a hard link or symlink) so long as it's fully POSIX complient. Debian currently uses Dash as it's more efficient than Bash, speeding up system startup where a lot of scripts use /usr/bin/sh.
 
-    The [ and test command must be placed together in /bin or /usr/bin.
+        The [ and test command must be placed together in /bin or /usr/bin.
 
     /boot:
         - Contains everything required for the boot process except configuration files not needed at boot time. Thus /boot stores data that is used before the kernel begins executing user-mode programs.
@@ -131,7 +131,7 @@ General notes:
             | issue       | No    | Pre-login message and identification file                |
             | ld.so.conf  | No    | List of extra directories to search for shared libraries |
             | motd        | No    | Post-login message of the day file                       |
-            | mtab        | No    | Dynamic information about filesystems                    |
+            | mtab        | No    | Dynamic information about filesystems (only dynamic file)|
             | mtools.conf | No    | Configuration file for mtools                            |
             | networks    | No    | Static information about network names                   |
             | passwd      | No    | The password file                                        |
@@ -146,6 +146,27 @@ General notes:
             | syslog.conf | No    | Configuration file for syslogd                           |
             +-------------+----------+-------------------------------------------------------+
 
+        /etc/opt:
+            - Host-specific configuration for packages installed under /opt.
+            - Must be placed in /etc/opt/<subdir>.
+            - Most packages never use this (they put config directly under /etc).
+
+    /home & /home/{ NAME }:
+        - User specific configuration files for applications; the name should start with a dot (i.e., a dotfile. e.g., ".{ NAME }").
+          If an application needs to create more than one dotfile then they should be placed in subdir with the name also starting with a dot (a dotdirectory),
+          but with the files inside *not* start with a dot.
+        - Programs should refrain from creating non-dot file/directories without the user's consent.
+        - No program should assume any specific location exists and should query for it if it must use it.
+        - Other than the above, the rules are pretty loose as to what the user home dir can contain.
+
+        NOTE: While the above guidelines apply to all applications, the majority of them will follow the XDG Base Directory Specification, covered below.
+        XDG Base Directory Specification:
+            $HOME/.local/share:  application data
+            $HOME/.config:       config files.
+            $HOME/.local/state:  state data that should persist restarts, but which isn't portable enough to be stored in $HOME/.local/share.
+
+
+
 
 
 Factual statements:
@@ -159,11 +180,12 @@ Interesting files:
     /etc/hosts.lpd
     /etc/resolv.conf
     /etc/services
+    /etc/shells
 
 
 
 Todo:
     Compare hiararchy to actual one found on Debian systems and go over differences.
     Go over the merged FHS layout (e.g., /bin being symlinked to /usr/bin)
-    Go through all files in /, see what interesting stuff can be found.
+    Go through ALL files in /, see what interesting stuff can be found.
     Quiz yourself on everything.
