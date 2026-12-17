@@ -161,9 +161,24 @@ Hierarchy:
 
         NOTE: While the above guidelines apply to all applications, the majority of them will follow the XDG Base Directory Specification, covered below.
         XDG Base Directory Specification:
-            $HOME/.local/share:  application data
-            $HOME/.config:       config files.
-            $HOME/.local/state:  state data that should persist restarts, but which isn't portable enough to be stored in $HOME/.local/share.
+            $HOME/.local/share  ($XDG_DATA_HOME):   user-specific application data
+            $HOME/.config       ($XDG_CONFIG_HOME): user-specific config files.
+            $HOME/.local/state  ($XDG_STATE_HOME):  user-specific state data that should persist restarts, but which isn't portable enough to be stored in $HOME/.local/share.
+            $HOME/.local/bin:                       user-specific executable files, will be added to $PATH.
+            $HOME/.cache        ($XDG_CACHE_HOME):  user-specific non-essential data.
+
+            NOTE: If, when attempting to write a file, the destination directory is non-existent an attempt should be made to create it with permission 0700
+
+    /lib & /lib64:
+        - Contains shared libraries needed to boot the system and run the commands in the root filesystem (i.e., /usr/bin and /usr/sbin). /lib is for 32 bit systems and /lib64 for 64 bit.
+        - The following directories, or symbolic links to directories, must be present:
+            +-------------+----------------------------------------+
+            | Directory   | Description                            |
+            +-------------+----------------------------------------+
+            | modules     | Loadable kernel modules                |
+            +-------------+----------------------------------------+
+
+    /media:
 
 
 
